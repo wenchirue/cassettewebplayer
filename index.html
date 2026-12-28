@@ -3,15 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>QR Sound Player</title>
+  <title>Cassette Web Player</title>
   <style>
     :root {
-      --bg: #0f1113;
-      --panel: #171a1d;
+      --bg: #121316;
+      --shell: #23262b;
+      --shell-edge: #353a42;
+      --window: #141619;
+      --tape: #3b261d;
       --ink: #f3f4f6;
       --muted: #9ca3af;
-      --line: rgba(255, 255, 255, 0.12);
-      --accent: #ffffff;
+      --accent: #e59a52;
     }
 
     * { box-sizing: border-box; }
@@ -22,40 +24,105 @@
       display: grid;
       place-items: center;
       padding: 20px;
-      background: var(--bg);
+      background: radial-gradient(circle at top, #1d2026, var(--bg));
       color: var(--ink);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
-    .player {
+    .deck {
       width: 100%;
-      max-width: 420px;
-      background: var(--panel);
-      border: 1px solid var(--line);
-      border-radius: 18px;
-      padding: 24px;
+      max-width: 430px;
+      background: var(--shell);
+      border: 1px solid var(--shell-edge);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
     }
 
-    .eyebrow {
-      font-size: 11px;
+    .label-strip {
+      background: #ece7dc;
+      color: #1f2428;
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      border-left: 6px solid var(--accent);
+    }
+
+    .label-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
       letter-spacing: 0.14em;
       text-transform: uppercase;
-      color: var(--muted);
-      margin-bottom: 8px;
+      opacity: 0.7;
     }
 
-    .title {
-      font-size: 20px;
-      font-weight: 600;
-      margin: 0 0 4px;
+    .track-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin-top: 2px;
       word-break: break-word;
     }
 
-    .file {
-      font-size: 12px;
+    .tape-window {
+      position: relative;
+      height: 132px;
+      background: var(--window);
+      border: 2px solid #0d0f11;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding: 0 26px;
+      overflow: hidden;
+    }
+
+    .bridge {
+      position: absolute;
+      inset: auto 18% 22px;
+      height: 10px;
+      background: var(--tape);
+      border-radius: 999px;
+      opacity: 0.85;
+    }
+
+    .reel {
+      position: relative;
+      z-index: 1;
+      width: 74px;
+      height: 74px;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, #d6d9de 0 18%, #22252a 18% 33%, #d6d9de 33% 51%, #22252a 51% 66%, #d6d9de 66% 84%, #22252a 84% 100%);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 0 10px var(--tape);
+      animation: spin 4.5s linear infinite;
+      animation-play-state: paused;
+    }
+
+    .deck.playing .reel {
+      animation-play-state: running;
+    }
+
+    .reel::after {
+      content: "";
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--window);
+      border: 2px solid #525866;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .file-line {
+      font-size: 11px;
       color: var(--muted);
-      margin-bottom: 20px;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      margin: 12px 0 6px;
+      text-align: center;
     }
 
     input[type="range"] {
@@ -69,35 +136,32 @@
       justify-content: space-between;
       font-size: 12px;
       color: var(--muted);
-      margin-top: 6px;
       font-variant-numeric: tabular-nums;
+      margin-top: 4px;
     }
 
     .controls {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 14px;
-      margin-top: 22px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 16px;
     }
 
     button {
-      border: 1px solid var(--line);
-      background: transparent;
+      height: 46px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: #1a1d22;
       color: var(--ink);
-      border-radius: 999px;
-      height: 44px;
-      padding: 0 16px;
-      font-size: 14px;
+      font-size: 13px;
+      font-weight: 600;
       cursor: pointer;
     }
 
     button.primary {
       background: var(--accent);
-      color: var(--bg);
+      color: #141619;
       border-color: var(--accent);
-      font-weight: 600;
-      padding: 0 24px;
     }
 
     button:disabled {
@@ -106,7 +170,7 @@
     }
 
     .status {
-      margin-top: 14px;
+      margin-top: 12px;
       font-size: 12px;
       color: var(--muted);
       text-align: center;
@@ -115,10 +179,22 @@
   </style>
 </head>
 <body>
-  <main class="player">
-    <div class="eyebrow">Audio Guide</div>
-    <h1 class="title" id="title">Loading...</h1>
-    <div class="file" id="filename"></div>
+  <main class="deck" id="deck">
+    <div class="label-strip">
+      <div class="label-top">
+        <span>SIDE A // CASSETTE</span>
+        <span id="counter">01 / 01</span>
+      </div>
+      <div class="track-title" id="title">Loading...</div>
+    </div>
+
+    <div class="tape-window">
+      <div class="bridge"></div>
+      <div class="reel"></div>
+      <div class="reel"></div>
+    </div>
+
+    <div class="file-line" id="filename"></div>
 
     <input type="range" id="seek" min="0" max="100" value="0" step="0.1" aria-label="Seek" />
     <div class="times">
@@ -127,24 +203,28 @@
     </div>
 
     <div class="controls">
-      <button id="prev" type="button">Prev</button>
-      <button id="play" class="primary" type="button">Play</button>
-      <button id="next" type="button">Next</button>
+      <button id="prev" type="button">REW / PREV</button>
+      <button id="play" class="primary" type="button">PLAY</button>
+      <button id="next" type="button">FF / NEXT</button>
     </div>
 
     <div class="status" id="status"></div>
   </main>
 
   <script>
-    // 只需要改這裡的 mp3 檔名（放在同 repo 的 ./audio/ 資料夾）
-    const AUDIO_FILES = [
-      "./audio/track01.mp3",
-      "./audio/track02.mp3"
+    // 實體檔名用純英數/連字號，顯示標題保留完整中文與符號
+    const TRACKS = [
+      {
+        src: "./audio/lvc-1937-501.mp3",
+        title: "開啟大「E」紅旗標時代的LVC 1937 501®"
+      }
     ];
 
     const audio = new Audio();
     audio.preload = "metadata";
 
+    const deckEl = document.getElementById("deck");
+    const counterEl = document.getElementById("counter");
     const titleEl = document.getElementById("title");
     const fileEl = document.getElementById("filename");
     const seekEl = document.getElementById("seek");
@@ -162,20 +242,16 @@
     let fallbackTimer = null;
     let fallbackElapsed = 0;
 
-    function nameFromSrc(src) {
-      const raw = decodeURIComponent(src.split("/").pop() || src);
-      const base = raw.replace(/\.[^/.]+$/, "");
-      return {
-        raw,
-        title: base.replace(/[_-]+/g, " ").trim() || raw
-      };
-    }
-
     function fmt(sec) {
       if (!Number.isFinite(sec) || sec < 0) return "0:00";
       const m = Math.floor(sec / 60);
       const s = Math.floor(sec % 60);
       return `${m}:${String(s).padStart(2, "0")}`;
+    }
+
+    function setPlayingUI(playing) {
+      deckEl.classList.toggle("playing", playing);
+      playBtn.textContent = playing ? "PAUSE" : "PLAY";
     }
 
     function stopFallback() {
@@ -213,31 +289,31 @@
         currentEl.textContent = fmt(fallbackElapsed);
         seekEl.value = (fallbackElapsed / fakeDuration) * 100;
       }, 200);
-      playBtn.textContent = "Pause";
+      setPlayingUI(true);
       statusEl.textContent = "找不到 MP3，改用測試音訊";
     }
 
     function loadTrack(i, autoplay = false) {
       stopFallback();
       fallbackElapsed = 0;
-      index = (i + AUDIO_FILES.length) % AUDIO_FILES.length;
-      const src = AUDIO_FILES[index];
-      const meta = nameFromSrc(src);
+      index = (i + TRACKS.length) % TRACKS.length;
+      const track = TRACKS[index];
 
-      titleEl.textContent = meta.title;
-      fileEl.textContent = meta.raw;
+      counterEl.textContent = `${String(index + 1).padStart(2, "0")} / ${String(TRACKS.length).padStart(2, "0")}`;
+      titleEl.textContent = track.title;
+      fileEl.textContent = track.src;
       seekEl.value = 0;
       currentEl.textContent = "0:00";
       durationEl.textContent = "0:00";
       statusEl.textContent = "";
 
-      const multi = AUDIO_FILES.length > 1;
+      const multi = TRACKS.length > 1;
       prevBtn.disabled = !multi;
       nextBtn.disabled = !multi;
 
-      audio.src = src;
+      audio.src = track.src;
       audio.load();
-      playBtn.textContent = "Play";
+      setPlayingUI(false);
 
       if (autoplay) {
         audio.play().catch(() => startFallback());
@@ -247,7 +323,7 @@
     playBtn.addEventListener("click", () => {
       if (fallbackOsc) {
         stopFallback();
-        playBtn.textContent = "Play";
+        setPlayingUI(false);
         statusEl.textContent = "已暫停測試音訊";
         return;
       }
@@ -262,11 +338,11 @@
     nextBtn.addEventListener("click", () => loadTrack(index + 1, !audio.paused || Boolean(fallbackOsc)));
 
     audio.addEventListener("play", () => {
-      playBtn.textContent = "Pause";
+      setPlayingUI(true);
       statusEl.textContent = "";
     });
     audio.addEventListener("pause", () => {
-      if (!fallbackOsc) playBtn.textContent = "Play";
+      if (!fallbackOsc) setPlayingUI(false);
     });
     audio.addEventListener("loadedmetadata", () => {
       durationEl.textContent = fmt(audio.duration);
@@ -277,14 +353,14 @@
       seekEl.value = (audio.currentTime / audio.duration) * 100;
     });
     audio.addEventListener("ended", () => {
-      if (AUDIO_FILES.length > 1) {
+      if (TRACKS.length > 1) {
         loadTrack(index + 1, true);
       } else {
-        playBtn.textContent = "Play";
+        setPlayingUI(false);
       }
     });
     audio.addEventListener("error", () => {
-      statusEl.textContent = "尚未偵測到 MP3，按 Play 可聽測試音訊";
+      statusEl.textContent = "尚未偵測到 MP3，按 PLAY 可聽測試音訊";
     });
 
     seekEl.addEventListener("pointerdown", () => { isSeeking = true; });
