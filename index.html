@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QR Sound Player</title>
+  <style>
+    :root {
+      --bg: #0f1113;
+      --panel: #171a1d;
+      --ink: #f3f4f6;
+      --muted: #9ca3af;
+      --line: rgba(255, 255, 255, 0.12);
+      --accent: #ffffff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    .player {
+      width: 100%;
+      max-width: 420px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 24px;
+    }
+
+    .eyebrow {
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .title {
+      font-size: 20px;
+      font-weight: 600;
+      margin: 0 0 4px;
+      word-break: break-word;
+    }
+
+    .file {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 20px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .times {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 22px;
+    }
+
+    button {
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--ink);
+      border-radius: 999px;
+      height: 44px;
+      padding: 0 16px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: var(--bg);
+      border-color: var(--accent);
+      font-weight: 600;
+      padding: 0 24px;
+    }
+
+    button:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .status {
+      margin-top: 14px;
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+      min-height: 18px;
+    }
+  </style>
+</head>
+<body>
+  <main class="player">
+    <div class="eyebrow">Audio Guide</div>
+    <h1 class="title" id="title">Loading...</h1>
+    <div class="file" id="filename"></div>
+
+    <input type="range" id="seek" min="0" max="100" value="0" step="0.1" aria-label="Seek" />
+    <div class="times">
+      <span id="current">0:00</span>
+      <span id="duration">0:00</span>
+    </div>
+
+    <div class="controls">
+      <button id="prev" type="button">Prev</button>
+      <button id="play" class="primary" type="button">Play</button>
+      <button id="next" type="button">Next</button>
+    </div>
+
+    <div class="status" id="status"></div>
+  </main>
+
+  <script>
+    // 只需要改這裡的 mp3 檔名（放在同 repo 的 ./audio/ 資料夾）
+    const AUDIO_FILES = [
+      "./audio/track01.mp3",
+      "./audio/track02.mp3"
+    ];
+
+    const audio = new Audio();
+    audio.preload = "metadata";
+
+    const titleEl = document.getElementById("title");
+    const fileEl = document.getElementById("filename");
+    const seekEl = document.getElementById("seek");
+    const currentEl = document.getElementById("current");
+    const durationEl = document.getElementById("duration");
+    const playBtn = document.getElementById("play");
+    const prevBtn = document.getElementById("prev");
+    const nextBtn = document.getElementById("next");
+    const statusEl = document.getElementById("status");
+
+    let index = 0;
+    let isSeeking = false;
+    let fallbackCtx = null;
+    let fallbackOsc = null;
+    let fallbackTimer = null;
+    let fallbackElapsed = 0;
+
+    function nameFromSrc(src) {
+      const raw = decodeURIComponent(src.split("/").pop() || src);
+      const base = raw.replace(/\.[^/.]+$/, "");
+      return {
+        raw,
+        title: base.replace(/[_-]+/g, " ").trim() || raw
+      };
+    }
+
+    function fmt(sec) {
+      if (!Number.isFinite(sec) || sec < 0) return "0:00";
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${String(s).padStart(2, "0")}`;
+    }
+
+    function stopFallback() {
+      clearInterval(fallbackTimer);
+      fallbackTimer = null;
+      if (fallbackOsc) {
+        try { fallbackOsc.stop(); } catch (_) {}
+        fallbackOsc.disconnect();
+        fallbackOsc = null;
+      }
+    }
+
+    function startFallback() {
+      stopFallback();
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      if (!fallbackCtx) fallbackCtx = new AudioCtx();
+      if (fallbackCtx.state === "suspended") fallbackCtx.resume();
+
+      const osc = fallbackCtx.createOscillator();
+      const gain = fallbackCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.value = 110;
+      gain.gain.value = 0.03;
+      osc.connect(gain);
+      gain.connect(fallbackCtx.destination);
+      osc.start();
+      fallbackOsc = osc;
+
+      const fakeDuration = 60;
+      durationEl.textContent = fmt(fakeDuration);
+      fallbackTimer = setInterval(() => {
+        if (isSeeking) return;
+        fallbackElapsed = (fallbackElapsed + 0.2) % fakeDuration;
+        currentEl.textContent = fmt(fallbackElapsed);
+        seekEl.value = (fallbackElapsed / fakeDuration) * 100;
+      }, 200);
+      playBtn.textContent = "Pause";
+      statusEl.textContent = "找不到 MP3，改用測試音訊";
+    }
+
+    function loadTrack(i, autoplay = false) {
+      stopFallback();
+      fallbackElapsed = 0;
+      index = (i + AUDIO_FILES.length) % AUDIO_FILES.length;
+      const src = AUDIO_FILES[index];
+      const meta = nameFromSrc(src);
+
+      titleEl.textContent = meta.title;
+      fileEl.textContent = meta.raw;
+      seekEl.value = 0;
+      currentEl.textContent = "0:00";
+      durationEl.textContent = "0:00";
+      statusEl.textContent = "";
+
+      const multi = AUDIO_FILES.length > 1;
+      prevBtn.disabled = !multi;
+      nextBtn.disabled = !multi;
+
+      audio.src = src;
+      audio.load();
+      playBtn.textContent = "Play";
+
+      if (autoplay) {
+        audio.play().catch(() => startFallback());
+      }
+    }
+
+    playBtn.addEventListener("click", () => {
+      if (fallbackOsc) {
+        stopFallback();
+        playBtn.textContent = "Play";
+        statusEl.textContent = "已暫停測試音訊";
+        return;
+      }
+      if (audio.paused) {
+        audio.play().catch(() => startFallback());
+      } else {
+        audio.pause();
+      }
+    });
+
+    prevBtn.addEventListener("click", () => loadTrack(index - 1, !audio.paused || Boolean(fallbackOsc)));
+    nextBtn.addEventListener("click", () => loadTrack(index + 1, !audio.paused || Boolean(fallbackOsc)));
+
+    audio.addEventListener("play", () => {
+      playBtn.textContent = "Pause";
+      statusEl.textContent = "";
+    });
+    audio.addEventListener("pause", () => {
+      if (!fallbackOsc) playBtn.textContent = "Play";
+    });
+    audio.addEventListener("loadedmetadata", () => {
+      durationEl.textContent = fmt(audio.duration);
+    });
+    audio.addEventListener("timeupdate", () => {
+      if (isSeeking || !Number.isFinite(audio.duration) || audio.duration <= 0) return;
+      currentEl.textContent = fmt(audio.currentTime);
+      seekEl.value = (audio.currentTime / audio.duration) * 100;
+    });
+    audio.addEventListener("ended", () => {
+      if (AUDIO_FILES.length > 1) {
+        loadTrack(index + 1, true);
+      } else {
+        playBtn.textContent = "Play";
+      }
+    });
+    audio.addEventListener("error", () => {
+      statusEl.textContent = "尚未偵測到 MP3，按 Play 可聽測試音訊";
+    });
+
+    seekEl.addEventListener("pointerdown", () => { isSeeking = true; });
+    seekEl.addEventListener("pointerup", () => {
+      isSeeking = false;
+      if (fallbackOsc) {
+        fallbackElapsed = (Number(seekEl.value) / 100) * 60;
+        currentEl.textContent = fmt(fallbackElapsed);
+        return;
+      }
+      if (Number.isFinite(audio.duration) && audio.duration > 0) {
+        audio.currentTime = (Number(seekEl.value) / 100) * audio.duration;
+      }
+    });
+
+    loadTrack(0, false);
+  </script>
+</body>
+</html>
