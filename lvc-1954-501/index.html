@@ -19,9 +19,13 @@
       --key-hi: #f6f7f9;
       --key-lo: #c7ccd2;
       --key-edge: #5c626b;
+      --vol-module-w: 206px;
+      --vol-wheel-w: 126px;
+      --vol-readout-w: 36px;
+      --status-badge-w: 64px;
     }
 
-- {
+    * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
       user-select: none;
@@ -38,7 +42,6 @@
       font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Noto Sans TC", Arial, sans-serif;
     }
 
-    /* Compact Single-Column Silver Brushed-Aluminum Walkman Chassis */
     .walkman {
       width: 100%;
       max-width: 340px;
@@ -71,7 +74,6 @@
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72);
     }
 
-    /* Top Header: LVC 501® Badge + Crisp Symmetrical Dolby NR Emblem */
     .top-bar {
       display: flex;
       align-items: center;
@@ -110,21 +112,16 @@
       align-items: center;
       justify-content: center;
       height: 20px;
-      padding: 0;
-      background: transparent;
-      border: none;
-      box-shadow: none;
+      padding: 0 2px;
       flex-shrink: 0;
-      pointer-events: none;
     }
 
     .dolby-badge svg {
       display: block;
-      width: 72px;
-      height: 16px;
+      width: 68px;
+      height: 15px;
     }
 
-    /* Dark Charcoal Cassette Cartridge Shell */
     .cassette-shell {
       background: linear-gradient(180deg, #272a2f 0%, #181a1e 100%);
       border: 1px solid #4d535c;
@@ -161,7 +158,6 @@
       word-break: break-word;
     }
 
-    /* Recessed Tape Window with Centered Bionic 6-Tooth Spools */
     .tape-window {
       position: relative;
       margin-top: 9px;
@@ -237,7 +233,6 @@
       transition: width 0.2s ease, height 0.2s ease;
     }
 
-    /* Authentic Bionic-Tape Inspired White 6-Tooth Geared Cassette Hub */
     .hub {
       position: relative;
       z-index: 2;
@@ -262,7 +257,6 @@
       display: block;
     }
 
-    /* Oxide-Brown Progress Scrubber */
     .seek-wrap {
       display: flex;
       flex-direction: column;
@@ -316,7 +310,6 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* Four Tactile Mechanical Piano Keys with Transport Icons */
     .transport {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -340,6 +333,7 @@
       gap: 3px;
       padding: 0;
       cursor: pointer;
+      touch-action: manipulation;
       transition: transform 0.07s ease, box-shadow 0.07s ease, background 0.12s ease, color 0.12s ease;
     }
 
@@ -371,16 +365,6 @@
       border-color: #5b1116;
     }
 
-    /* Bottom Hardware Strip: Horizontal Knurled Volume Roller + Status Pill */
-    .bottom-strip {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding-top: 9px;
-      border-top: 1px solid rgba(23, 25, 28, 0.16);
-    }
-    /* Bottom Hardware Strip: Fixed-Width Bionic Cylindrical Volume Roller + Status Pill */
     .bottom-strip {
       display: flex;
       align-items: center;
@@ -391,8 +375,8 @@
     }
 
     .vol-module {
-      flex: 0 0 206px;
-      width: 206px;
+      flex: 0 0 var(--vol-module-w);
+      width: var(--vol-module-w);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -404,36 +388,38 @@
       width: 24px;
       font-size: 9.5px;
       font-weight: 800;
-      letter-spacing: 0.1em;
+      letter-spacing: 0.08em;
       color: var(--ink);
     }
 
     .bionic-wheel-housing {
       position: relative;
-      flex: 0 0 126px;
-      width: 126px;
-      height: 22px;
+      flex: 0 0 var(--vol-wheel-w);
+      width: var(--vol-wheel-w);
+      height: 24px;
       padding: 1px;
       border-radius: 7px;
-      background: #23272d;
-      border: 0.75px solid #2b2f36;
-      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.55);
+      background: linear-gradient(180deg, #2b2f36, #454b54);
+      border: 0.75px solid #353940;
+      box-shadow:
+        inset 0 1px 2px rgba(0, 0, 0, 0.45),
+        0 1px 0 rgba(255, 255, 255, 0.65);
     }
 
     .thumbwheel-horiz {
       position: relative;
       width: 100%;
       height: 100%;
-      border-radius: 6px;
+      border-radius: 5.5px;
       background:
         repeating-linear-gradient(
           90deg,
-          rgba(255, 255, 255, 0.48) 0px,
-          rgba(255, 255, 255, 0.48) 2px,
-          rgba(20, 24, 29, 0.38) 2px,
-          rgba(20, 24, 29, 0.38) 5px
+          rgba(255, 255, 255, 0.46) 0px,
+          rgba(255, 255, 255, 0.46) 1.5px,
+          rgba(18, 21, 25, 0.44) 1.5px,
+          rgba(18, 21, 25, 0.44) 4px
         ),
-        linear-gradient(180deg, #747b85 0%, #eef2f6 38%, #cfd5de 62%, #656c76 100%);
+        linear-gradient(180deg, #6d747e 0%, #f1f4f8 36%, #cbd1da 64%, #5e656f 100%);
       box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.65);
       touch-action: none;
       cursor: ew-resize;
@@ -444,19 +430,19 @@
       position: absolute;
       top: 2px;
       bottom: 2px;
-      width: 5px;
-      border-radius: 2.5px;
-      background: var(--crimson);
-      box-shadow: 0 0 5px rgba(143, 29, 36, 0.75);
-      left: 75%;
-      transform: translateX(-50%);
+      width: 6px;
+      border-radius: 2px;
+      background: linear-gradient(180deg, var(--crimson-hi), var(--crimson));
+      border: 0.5px solid #4d0d11;
+      box-shadow: 0 0 6px rgba(181, 36, 45, 0.8);
+      left: 98px;
       pointer-events: none;
     }
 
     .vol-readout {
-      flex: 0 0 36px;
-      width: 36px;
-      font-size: 10px;
+      flex: 0 0 var(--vol-readout-w);
+      width: var(--vol-readout-w);
+      font-size: 10.5px;
       font-weight: 800;
       font-variant-numeric: tabular-nums;
       color: var(--crimson);
@@ -464,11 +450,11 @@
     }
 
     .status-badge {
-      flex: 0 0 64px;
-      width: 64px;
+      flex: 0 0 var(--status-badge-w);
+      width: var(--status-badge-w);
       font-size: 9.5px;
       font-weight: 800;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.06em;
       font-variant-numeric: tabular-nums;
       color: var(--muted);
       padding: 3px 0;
@@ -488,7 +474,6 @@
 <body>
   <main class="walkman">
     <section class="faceplate">
-      <!-- Top Bar: LVC 501® + Symmetrical Dolby NR Emblem -->
       <header class="top-bar">
         <div class="lvc-mark">
           <span class="red-tab">LVC</span>
@@ -507,7 +492,6 @@
         </div>
       </header>
 
-      <!-- Cassette Shell -->
       <div class="cassette-shell">
         <div class="label-card">
           <div class="label-meta">
@@ -559,7 +543,6 @@
         </div>
       </div>
 
-      <!-- Oxide-Brown Scrubber -->
       <div class="seek-wrap">
         <input class="oxide-seek" id="seek" type="range" min="0" max="100" value="0" step="0.1" aria-label="Seek" />
         <div class="times">
@@ -568,7 +551,6 @@
         </div>
       </div>
 
-      <!-- Mechanical Piano Keys with Icons -->
       <div class="transport">
         <button class="deck-key" id="rewBtn" type="button" aria-label="倒帶">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -599,7 +581,6 @@
         </button>
       </div>
 
-      <!-- Bottom Hardware Strip: Fixed-Width Bionic Knurled Volume Roller + State Indicator -->
       <footer class="bottom-strip">
         <div class="vol-module">
           <span class="vol-label">VOL</span>
@@ -655,7 +636,7 @@
     let sourceIndex = 0;
 
     const audio = new Audio(candidateSources[0]);
-    audio.preload = "metadata";
+    audio.preload = "auto";
     audio.preservesPitch = true;
 
     const editionCodeEl = document.getElementById("editionCode");
@@ -681,19 +662,43 @@
     document.title = "Cassette Web Player";
 
     let volume = 0.85;
-    let transportMode = "stopped"; // "stopped" | "playing" | "rewinding" | "fastforward"
+    let transportMode = "stopped";
     let wasPlayingBeforeShuttle = false;
+    let rewDownTime = 0;
+    let rewHasScrubbed = false;
     let isSeeking = false;
     let audioUnavailable = false;
     let angle = 0;
     let lastTs = performance.now();
 
-    /* Warm Web Audio API Ambient Chord Preview Fallback */
-    let fallbackCtx = null;
+    /* Web Audio API Master Gain (makes VOL work on iOS Safari too!) */
+    let audioCtx = null;
+    let masterGain = null;
+    let mediaSourceNode = null;
     let fallbackVoices = [];
-    let fallbackMaster = null;
     let fallbackElapsed = 0;
     const fallbackDuration = 60;
+
+    function ensureAudioGraph() {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return null;
+      if (!audioCtx) {
+        audioCtx = new AudioCtx();
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = volume;
+        masterGain.connect(audioCtx.destination);
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      if (!mediaSourceNode && !audioUnavailable) {
+        try {
+          mediaSourceNode = audioCtx.createMediaElementSource(audio);
+          mediaSourceNode.connect(masterGain);
+        } catch (_) {}
+      }
+      return audioCtx;
+    }
 
     function fmt(sec) {
       if (!Number.isFinite(sec) || sec < 0) return "0:00";
@@ -702,11 +707,17 @@
       return `${m}:${String(s).padStart(2, "0")}`;
     }
 
+    function getDuration() {
+      if (!audioUnavailable && Number.isFinite(audio.duration) && audio.duration > 0) {
+        return audio.duration;
+      }
+      return fallbackDuration;
+    }
+
     function setSeekVisual(pct) {
       const clamped = Math.max(0, Math.min(100, pct));
       seekEl.value = clamped;
       seekEl.style.setProperty("--pct", `${clamped}%`);
-      /* Refined concentric oxide tape rings: 54px to 68px so tape stays full & proportional */
       const leftSize = 68 - (clamped / 100) * 14;
       const rightSize = 54 + (clamped / 100) * 14;
       leftRing.style.setProperty("--ring-size", `${leftSize.toFixed(1)}px`);
@@ -740,37 +751,34 @@
 
     function applyRate(rate = 1.0) {
       audio.playbackRate = rate;
-      if (fallbackVoices.length && fallbackCtx) {
+      if (fallbackVoices.length && audioCtx) {
         fallbackVoices.forEach(({ osc, baseFreq }) => {
-          osc.frequency.setTargetAtTime(baseFreq * rate, fallbackCtx.currentTime, 0.04);
+          osc.frequency.setTargetAtTime(baseFreq * rate, audioCtx.currentTime, 0.04);
         });
       }
     }
 
     function startFallbackChord(rate = 1.0) {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) return false;
-      if (!fallbackCtx) fallbackCtx = new AudioCtx();
-      if (fallbackCtx.state === "suspended") fallbackCtx.resume();
+      const ctx = ensureAudioGraph();
+      if (!ctx) return false;
       if (fallbackVoices.length > 0) {
         applyRate(rate);
         return true;
       }
 
-      const filter = fallbackCtx.createBiquadFilter();
+      const filter = ctx.createBiquadFilter();
       filter.type = "lowpass";
       filter.frequency.value = 520;
 
-      fallbackMaster = fallbackCtx.createGain();
-      fallbackMaster.gain.value = volume * 0.045;
-
-      filter.connect(fallbackMaster);
-      fallbackMaster.connect(fallbackCtx.destination);
+      const subGain = ctx.createGain();
+      subGain.gain.value = 0.055;
+      filter.connect(subGain);
+      subGain.connect(masterGain);
 
       const chordFreqs = [130.81, 196.0, 246.94, 293.66];
       fallbackVoices = chordFreqs.map((baseFreq, idx) => {
-        const osc = fallbackCtx.createOscillator();
-        const voiceGain = fallbackCtx.createGain();
+        const osc = ctx.createOscillator();
+        const voiceGain = ctx.createGain();
         osc.type = idx % 2 === 0 ? "triangle" : "sine";
         osc.frequency.value = baseFreq * rate;
         voiceGain.gain.value = idx === 0 ? 0.45 : 0.25;
@@ -788,14 +796,10 @@
         try { osc.disconnect(); } catch (_) {}
       });
       fallbackVoices = [];
-      if (fallbackMaster) {
-        try { fallbackMaster.disconnect(); } catch (_) {}
-        fallbackMaster = null;
-      }
     }
 
-    /* Start or latch PLAY (never toggles to PAUSE; only STOP halts in place) */
     function playDeck() {
+      ensureAudioGraph();
       transportMode = "playing";
       applyRate(1.0);
       syncKeys();
@@ -818,7 +822,6 @@
       }
     }
 
-    /* STOP halts playback right at the current timestamp without resetting to 0:00 */
     function stopDeckInPlace() {
       transportMode = "stopped";
       wasPlayingBeforeShuttle = false;
@@ -840,21 +843,53 @@
       stopDeckInPlace();
     });
 
-    /* Hold REW to scrub backward at 3.5x with reverse reel spin */
-    function startRewind(e) {
-      e.preventDefault();
+    /* REW: Tap jumps back 5s; Hold continuously scrubs backward with reverse reel spin */
+    function startRewind() {
       if (transportMode === "rewinding") return;
+      ensureAudioGraph();
       wasPlayingBeforeShuttle = transportMode === "playing";
       transportMode = "rewinding";
+      rewDownTime = performance.now();
+      rewHasScrubbed = false;
       audio.pause();
       stopFallbackChord();
       syncKeys();
     }
 
-    /* Hold FAST to fast-forward at 1.75x speed */
-    function startFastForward(e) {
-      e.preventDefault();
+    function jumpBackSeconds(sec) {
+      const dur = getDuration();
+      if (!audioUnavailable && Number.isFinite(audio.duration) && audio.duration > 0) {
+        const next = Math.max(0, audio.currentTime - sec);
+        audio.currentTime = next;
+        setSeekVisual((next / dur) * 100);
+        currentEl.textContent = fmt(next);
+      } else {
+        fallbackElapsed = Math.max(0, fallbackElapsed - sec);
+        setSeekVisual((fallbackElapsed / dur) * 100);
+        currentEl.textContent = fmt(fallbackElapsed);
+        durationEl.textContent = fmt(dur);
+      }
+      angle = (angle - 75 + 360) % 360;
+      leftHub.style.transform = `rotate(${angle}deg)`;
+      rightHub.style.transform = `rotate(${angle * 1.16}deg)`;
+    }
+
+    function releaseRewind() {
+      if (transportMode !== "rewinding") return;
+      const heldMs = performance.now() - rewDownTime;
+      if (heldMs < 240 && !rewHasScrubbed) {
+        jumpBackSeconds(5);
+      }
+      if (wasPlayingBeforeShuttle) {
+        playDeck();
+      } else {
+        stopDeckInPlace();
+      }
+    }
+
+    function startFastForward() {
       if (transportMode === "fastforward") return;
+      ensureAudioGraph();
       wasPlayingBeforeShuttle = transportMode === "playing";
       transportMode = "fastforward";
       applyRate(1.75);
@@ -875,8 +910,8 @@
       }
     }
 
-    function releaseShuttle() {
-      if (transportMode !== "rewinding" && transportMode !== "fastforward") return;
+    function releaseFastForward() {
+      if (transportMode !== "fastforward") return;
       if (wasPlayingBeforeShuttle) {
         playDeck();
       } else {
@@ -884,15 +919,21 @@
       }
     }
 
-    rewBtn.addEventListener("pointerdown", startRewind);
-    rewBtn.addEventListener("pointerup", releaseShuttle);
-    rewBtn.addEventListener("pointerleave", releaseShuttle);
-    rewBtn.addEventListener("pointercancel", releaseShuttle);
+    rewBtn.addEventListener("pointerdown", (e) => {
+      rewBtn.setPointerCapture(e.pointerId);
+      startRewind();
+    });
+    rewBtn.addEventListener("pointerup", releaseRewind);
+    rewBtn.addEventListener("pointercancel", releaseRewind);
+    rewBtn.addEventListener("contextmenu", (e) => e.preventDefault());
 
-    fastBtn.addEventListener("pointerdown", startFastForward);
-    fastBtn.addEventListener("pointerup", releaseShuttle);
-    fastBtn.addEventListener("pointerleave", releaseShuttle);
-    fastBtn.addEventListener("pointercancel", releaseShuttle);
+    fastBtn.addEventListener("pointerdown", (e) => {
+      fastBtn.setPointerCapture(e.pointerId);
+      startFastForward();
+    });
+    fastBtn.addEventListener("pointerup", releaseFastForward);
+    fastBtn.addEventListener("pointercancel", releaseFastForward);
+    fastBtn.addEventListener("contextmenu", (e) => e.preventDefault());
 
     audio.addEventListener("loadedmetadata", () => {
       audioUnavailable = false;
@@ -927,37 +968,39 @@
     seekEl.addEventListener("input", () => {
       isSeeking = true;
       const pct = Number(seekEl.value);
+      const dur = getDuration();
       setSeekVisual(pct);
       if (!audioUnavailable && Number.isFinite(audio.duration) && audio.duration > 0) {
-        currentEl.textContent = fmt((pct / 100) * audio.duration);
+        currentEl.textContent = fmt((pct / 100) * dur);
       } else {
-        fallbackElapsed = (pct / 100) * fallbackDuration;
+        fallbackElapsed = (pct / 100) * dur;
         currentEl.textContent = fmt(fallbackElapsed);
       }
     });
 
     seekEl.addEventListener("change", () => {
       const pct = Number(seekEl.value);
+      const dur = getDuration();
       if (!audioUnavailable && Number.isFinite(audio.duration) && audio.duration > 0) {
-        audio.currentTime = (pct / 100) * audio.duration;
+        audio.currentTime = (pct / 100) * dur;
       } else {
-        fallbackElapsed = (pct / 100) * fallbackDuration;
+        fallbackElapsed = (pct / 100) * dur;
       }
       isSeeking = false;
     });
 
-    /* Horizontal Knurled Volume Roller */
+    /* Horizontal Volume Roller (updates Web Audio GainNode + audio.volume) */
     function setVolume(val) {
       volume = Math.max(0, Math.min(1, val));
       audio.volume = volume;
-      if (fallbackMaster && fallbackCtx) {
-        fallbackMaster.gain.setTargetAtTime(volume * 0.045, fallbackCtx.currentTime, 0.03);
+      if (masterGain && audioCtx) {
+        masterGain.gain.setTargetAtTime(volume, audioCtx.currentTime, 0.02);
       }
       const pct = Math.round(volume * 100);
       volReadout.textContent = `${pct}%`;
       thumbwheel.setAttribute("aria-valuenow", String(pct));
-      const trackWidth = Math.max(1, thumbwheel.clientWidth - 16);
-      wheelIndicator.style.left = `${8 + volume * trackWidth}px`;
+      const trackWidth = Math.max(1, thumbwheel.clientWidth - 14);
+      wheelIndicator.style.left = `${4 + volume * trackWidth}px`;
     }
 
     let draggingWheel = false;
@@ -968,6 +1011,7 @@
     }
 
     thumbwheel.addEventListener("pointerdown", (e) => {
+      ensureAudioGraph();
       draggingWheel = true;
       thumbwheel.setPointerCapture(e.pointerId);
       updateWheelFromClientX(e.clientX);
@@ -976,6 +1020,7 @@
       if (draggingWheel) updateWheelFromClientX(e.clientX);
     });
     thumbwheel.addEventListener("pointerup", () => { draggingWheel = false; });
+    thumbwheel.addEventListener("pointercancel", () => { draggingWheel = false; });
     thumbwheel.addEventListener("wheel", (e) => {
       e.preventDefault();
       const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : -e.deltaY;
@@ -997,25 +1042,27 @@
       lastTs = now;
 
       if (transportMode === "rewinding") {
-        angle = (angle - dt * 420 + 360) % 360;
+        angle = (angle - dt * 440 + 360) % 360;
         leftHub.style.transform = `rotate(${angle}deg)`;
         rightHub.style.transform = `rotate(${angle * 1.16}deg)`;
 
-        if (!isSeeking) {
+        if (!isSeeking && now - rewDownTime >= 160) {
+          rewHasScrubbed = true;
+          const dur = getDuration();
           if (!audioUnavailable && Number.isFinite(audio.duration) && audio.duration > 0) {
-            const nextTime = Math.max(0, audio.currentTime - dt * 3.5);
+            const nextTime = Math.max(0, audio.currentTime - dt * 5.0);
             audio.currentTime = nextTime;
-            setSeekVisual((nextTime / audio.duration) * 100);
+            setSeekVisual((nextTime / dur) * 100);
             currentEl.textContent = fmt(nextTime);
             if (nextTime <= 0) {
               wasPlayingBeforeShuttle = false;
               stopDeckInPlace();
             }
           } else {
-            fallbackElapsed = Math.max(0, fallbackElapsed - dt * 3.5);
-            setSeekVisual((fallbackElapsed / fallbackDuration) * 100);
+            fallbackElapsed = Math.max(0, fallbackElapsed - dt * 5.0);
+            setSeekVisual((fallbackElapsed / dur) * 100);
             currentEl.textContent = fmt(fallbackElapsed);
-            durationEl.textContent = fmt(fallbackDuration);
+            durationEl.textContent = fmt(dur);
             if (fallbackElapsed <= 0) {
               wasPlayingBeforeShuttle = false;
               stopDeckInPlace();
@@ -1029,22 +1076,23 @@
         rightHub.style.transform = `rotate(${angle * 1.16}deg)`;
 
         if (!isSeeking) {
+          const dur = getDuration();
           if (!audioUnavailable && Number.isFinite(audio.duration) && audio.duration > 0 && !audio.paused) {
-            const pct = (audio.currentTime / audio.duration) * 100;
+            const pct = (audio.currentTime / dur) * 100;
             setSeekVisual(pct);
             currentEl.textContent = fmt(audio.currentTime);
-            durationEl.textContent = fmt(audio.duration);
+            durationEl.textContent = fmt(dur);
           } else if (fallbackVoices.length > 0) {
             fallbackElapsed += dt * rate;
-            if (fallbackElapsed >= fallbackDuration) {
+            if (fallbackElapsed >= dur) {
               fallbackElapsed = 0;
               stopDeckInPlace();
               setSeekVisual(0);
               currentEl.textContent = "0:00";
             } else {
-              setSeekVisual((fallbackElapsed / fallbackDuration) * 100);
+              setSeekVisual((fallbackElapsed / dur) * 100);
               currentEl.textContent = fmt(fallbackElapsed);
-              durationEl.textContent = fmt(fallbackDuration);
+              durationEl.textContent = fmt(dur);
             }
           }
         }
