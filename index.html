@@ -3,17 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cassette Web Player</title>
+  <title>LVC 501® Cassette Archive</title>
   <style>
     :root {
-      --bg: #121316;
-      --shell: #23262b;
-      --shell-edge: #353a42;
-      --window: #141619;
-      --tape: #3b261d;
-      --ink: #f3f4f6;
-      --muted: #9ca3af;
-      --accent: #e59a52;
+      --bg: #d9dce0;
+      --metal-hi: #eef1f4;
+      --metal-mid: #cfd4da;
+      --metal-lo: #9ea5af;
+      --metal-edge: #6f7680;
+      --ink: #17191c;
+      --muted: #565c66;
+      --oxide: #6e442c;
+      --oxide-hi: #8c593b;
+      --crimson: #8f1d24;
+      --key-hi: #f6f7f9;
+      --key-lo: #c7ccd2;
+      --key-edge: #5c626b;
     }
 
     * { box-sizing: border-box; }
@@ -23,224 +28,502 @@
       min-height: 100dvh;
       display: grid;
       place-items: center;
-      padding: 20px;
-      background: radial-gradient(circle at top, #1d2026, var(--bg));
+      padding: 18px;
+      background:
+        radial-gradient(circle at 25% 15%, #eef1f4 0%, #cfd4da 55%, #b2b8c2 100%);
       color: var(--ink);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
     }
 
-    .deck {
+    .walkman {
       width: 100%;
-      max-width: 430px;
-      background: var(--shell);
-      border: 1px solid var(--shell-edge);
-      border-radius: 22px;
-      padding: 20px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      max-width: 476px;
+      display: grid;
+      grid-template-columns: 1fr 78px;
+      gap: 12px;
+      padding: 18px;
+      border-radius: 20px;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.14) 0px,
+          rgba(255, 255, 255, 0.14) 1px,
+          rgba(0, 0, 0, 0.04) 2px,
+          rgba(255, 255, 255, 0.06) 3px
+        ),
+        linear-gradient(155deg, var(--metal-hi) 0%, var(--metal-mid) 52%, var(--metal-lo) 100%);
+      border: 1px solid var(--metal-edge);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.78),
+        inset 0 -2px 4px rgba(0, 0, 0, 0.22),
+        0 22px 48px rgba(17, 20, 25, 0.28);
     }
 
-    .label-strip {
-      background: #ece7dc;
-      color: #1f2428;
-      border-radius: 10px;
-      padding: 10px 14px;
-      margin-bottom: 14px;
-      border-left: 6px solid var(--accent);
+    .faceplate {
+      background: linear-gradient(180deg, #e5e8ec, #cfd4da);
+      border: 1px solid #8a919c;
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
     }
 
-    .label-top {
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(23, 25, 28, 0.16);
+    }
+
+    .lvc-mark {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .red-tab {
+      background: var(--crimson);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      padding: 3px 7px;
+      border-radius: 2px;
+    }
+
+    .model-code {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--ink);
+    }
+
+    .dolby-badge {
+      display: inline-flex;
+      align-items: center;
+      height: 22px;
+      padding: 0 5px;
+      border: 1.5px solid #1b1e22;
+      border-radius: 3px;
+      background: linear-gradient(180deg, #f4f6f8, #cfd4dc);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+      flex-shrink: 0;
+    }
+
+    .dolby-badge svg {
+      display: block;
+      width: 68px;
+      height: 15px;
+    }
+
+    .cassette-shell {
+      background: linear-gradient(180deg, #272a2f, #181a1e);
+      border: 1px solid #4d535c;
+      border-radius: 14px;
+      padding: 12px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 4px 10px rgba(0, 0, 0, 0.25);
+    }
+
+    .label-card {
+      background: #f2ede2;
+      color: #17191c;
+      border-radius: 8px;
+      padding: 11px 13px;
+      border-left: 7px solid var(--crimson);
+    }
+
+    .label-meta {
       display: flex;
       justify-content: space-between;
       font-size: 10px;
+      font-weight: 700;
       letter-spacing: 0.14em;
-      text-transform: uppercase;
-      opacity: 0.7;
+      color: #5b5e63;
     }
 
-    .track-title {
-      font-size: 17px;
-      font-weight: 700;
-      margin-top: 2px;
+    .label-title {
+      margin-top: 4px;
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.3;
       word-break: break-word;
     }
 
     .tape-window {
       position: relative;
-      height: 132px;
-      background: var(--window);
-      border: 2px solid #0d0f11;
-      border-radius: 14px;
-      display: flex;
+      margin-top: 10px;
+      height: 112px;
+      border-radius: 10px;
+      background: #111316;
+      border: 1px solid #353940;
+      display: grid;
+      grid-template-columns: 1fr 68px 1fr;
       align-items: center;
-      justify-content: space-around;
-      padding: 0 26px;
+      justify-items: center;
       overflow: hidden;
     }
 
-    .bridge {
+    .tape-path {
       position: absolute;
-      inset: auto 18% 22px;
-      height: 10px;
-      background: var(--tape);
-      border-radius: 999px;
+      left: 16%;
+      right: 16%;
+      bottom: 14px;
+      height: 3px;
+      background: var(--oxide);
       opacity: 0.85;
+      z-index: 1;
     }
 
-    .reel {
+    .center-bridge {
       position: relative;
-      z-index: 1;
-      width: 74px;
-      height: 74px;
-      border-radius: 50%;
-      background: conic-gradient(from 0deg, #d6d9de 0 18%, #22252a 18% 33%, #d6d9de 33% 51%, #22252a 51% 66%, #d6d9de 66% 84%, #22252a 84% 100%);
+      z-index: 2;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.18em;
+      color: #9aa1ab;
+      padding: 3px 6px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 3px;
+      background: #181b20;
+    }
+
+    .spool-wrap {
+      position: relative;
+      z-index: 2;
+      width: 92px;
+      height: 92px;
       display: grid;
       place-items: center;
-      box-shadow: 0 0 0 10px var(--tape);
-      animation: spin 4.5s linear infinite;
-      animation-play-state: paused;
     }
 
-    .deck.playing .reel {
-      animation-play-state: running;
-    }
-
-    .reel::after {
-      content: "";
-      width: 24px;
-      height: 24px;
+    .oxide-ring {
+      position: absolute;
+      width: var(--ring-size, 84px);
+      height: var(--ring-size, 84px);
       border-radius: 50%;
-      background: var(--window);
-      border: 2px solid #525866;
+      background: radial-gradient(circle, transparent 52%, var(--oxide) 53%, var(--oxide-hi) 86%, #4b2d1d 100%);
+      transition: width 0.25s ease, height 0.25s ease;
     }
 
-    @keyframes spin {
-      to { transform: rotate(360deg); }
+    .hub {
+      position: relative;
+      z-index: 2;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: #eceff3;
+      border: 2px solid #59606a;
+      display: grid;
+      place-items: center;
+      transform: rotate(0deg);
+      will-change: transform;
     }
 
-    .file-line {
-      font-size: 11px;
-      color: var(--muted);
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      margin: 12px 0 6px;
-      text-align: center;
+    .hub::before {
+      content: "";
+      position: absolute;
+      inset: 4px;
+      border-radius: 50%;
+      background: repeating-conic-gradient(
+        from 0deg,
+        #eceff3 0deg 26deg,
+        #23272d 26deg 60deg
+      );
+      -webkit-mask: radial-gradient(circle, transparent 0 9px, #000 9.5px 100%);
+      mask: radial-gradient(circle, transparent 0 9px, #000 9.5px 100%);
     }
 
-    input[type="range"] {
+    .hub::after {
+      content: "";
+      position: relative;
+      z-index: 1;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #17191c;
+      border: 2px solid #b5bcc6;
+    }
+
+    .seek-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    input[type="range"].oxide-seek {
+      -webkit-appearance: none;
+      appearance: none;
       width: 100%;
-      accent-color: var(--accent);
+      height: 10px;
+      border-radius: 999px;
+      background: linear-gradient(
+        90deg,
+        var(--oxide-hi) 0%,
+        var(--oxide-hi) var(--pct, 0%),
+        #b8bec7 var(--pct, 0%),
+        #b8bec7 100%
+      );
+      border: 1px solid #6b727c;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
       cursor: pointer;
+    }
+
+    input[type="range"].oxide-seek::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, #f3f5f8, #aeb5bf);
+      border: 1.5px solid #3c4148;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
     }
 
     .times {
       display: flex;
       justify-content: space-between;
-      font-size: 12px;
+      font-size: 11px;
+      font-weight: 600;
       color: var(--muted);
       font-variant-numeric: tabular-nums;
-      margin-top: 4px;
     }
 
-    .controls {
+    .transport {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-top: 16px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
     }
 
-    button {
-      height: 46px;
-      border-radius: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      background: #1a1d22;
+    .deck-key {
+      height: 50px;
+      border-radius: 8px;
+      border: 1px solid var(--key-edge);
+      background: linear-gradient(180deg, var(--key-hi) 0%, var(--key-lo) 100%);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.9),
+        0 4px 0 #707680,
+        0 6px 10px rgba(0, 0, 0, 0.22);
       color: var(--ink);
-      font-size: 13px;
-      font-weight: 600;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
       cursor: pointer;
+      transition: transform 0.07s ease, box-shadow 0.07s ease, background 0.12s ease;
     }
 
-    button.primary {
-      background: var(--accent);
-      color: #141619;
-      border-color: var(--accent);
+    .deck-key.pressed,
+    .deck-key:active {
+      transform: translateY(3px);
+      box-shadow:
+        inset 0 2px 4px rgba(0, 0, 0, 0.35),
+        0 1px 0 #707680;
+      background: linear-gradient(180deg, #c2c7ce, #aeb4bd);
     }
 
-    button:disabled {
-      opacity: 0.35;
-      cursor: not-allowed;
+    .deck-key.play.pressed {
+      background: linear-gradient(180deg, #a8242c, var(--crimson));
+      color: #fff;
+      border-color: #5b1116;
     }
 
     .status {
-      margin-top: 12px;
-      font-size: 12px;
+      min-height: 16px;
+      font-size: 11px;
       color: var(--muted);
       text-align: center;
-      min-height: 18px;
+    }
+
+    .side-wheel-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 6px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #c3c8d0, #9da4ae);
+      border: 1px solid #6e7580;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    }
+
+    .wheel-label {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      color: var(--ink);
+    }
+
+    .thumbwheel {
+      position: relative;
+      width: 44px;
+      height: 196px;
+      border-radius: 22px;
+      background:
+        repeating-linear-gradient(
+          0deg,
+          rgba(255, 255, 255, 0.45) 0px,
+          rgba(255, 255, 255, 0.45) 2px,
+          rgba(20, 24, 29, 0.38) 2px,
+          rgba(20, 24, 29, 0.38) 5px
+        ),
+        linear-gradient(90deg, #747b85 0%, #eef2f6 38%, #cfd5de 62%, #656c76 100%);
+      border: 1.5px solid #494f58;
+      box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.45), 0 2px 4px rgba(0, 0, 0, 0.25);
+      touch-action: none;
+      cursor: ns-resize;
+    }
+
+    .wheel-indicator {
+      position: absolute;
+      left: 4px;
+      right: 4px;
+      height: 8px;
+      border-radius: 4px;
+      background: var(--crimson);
+      box-shadow: 0 0 6px rgba(143, 29, 36, 0.65);
+      top: 12px;
+      pointer-events: none;
+    }
+
+    .vol-readout {
+      font-size: 11px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
     }
   </style>
 </head>
 <body>
-  <main class="deck" id="deck">
-    <div class="label-strip">
-      <div class="label-top">
-        <span>SIDE A // CASSETTE</span>
-        <span id="counter">01 / 01</span>
+  <main class="walkman">
+    <section class="faceplate">
+      <div class="top-bar">
+        <div class="lvc-mark">
+          <span class="red-tab">LVC</span>
+          <span class="model-code">WM-20</span>
+        </div>
+        <div class="dolby-badge" aria-label="Dolby NR">
+          <svg viewBox="0 0 112 24" role="img" aria-hidden="true">
+            <rect x="2" y="4" width="14" height="16" rx="2" fill="none" stroke="#17191c" stroke-width="2.4" />
+            <path d="M6.5 7.5h2.2a4.5 4.5 0 0 1 0 9H6.5z" fill="#17191c" />
+            <rect x="20" y="4" width="14" height="16" rx="2" fill="none" stroke="#17191c" stroke-width="2.4" />
+            <path d="M30.5 7.5h-2.2a4.5 4.5 0 0 0 0 9h2.2z" fill="#17191c" />
+            <rect x="39" y="4" width="71" height="16" rx="1.5" fill="none" stroke="#17191c" stroke-width="2" />
+            <text x="44" y="16" font-family="Arial, sans-serif" font-size="10.2" font-weight="900" letter-spacing="0.4" fill="#17191c">DOLBY NR</text>
+          </svg>
+        </div>
       </div>
-      <div class="track-title" id="title">Loading...</div>
-    </div>
 
-    <div class="tape-window">
-      <div class="bridge"></div>
-      <div class="reel"></div>
-      <div class="reel"></div>
-    </div>
+      <div class="cassette-shell">
+        <div class="label-card">
+          <div class="label-meta">
+            <span>SIDE A · 501®</span>
+            <span id="editionCode">1937</span>
+          </div>
+          <div class="label-title" id="title">開啟大「E」紅旗標時代的LVC 1937 501®</div>
+        </div>
 
-    <div class="file-line" id="filename"></div>
+        <div class="tape-window">
+          <div class="tape-path"></div>
+          <div class="spool-wrap">
+            <div class="oxide-ring" id="leftRing" style="--ring-size: 86px;"></div>
+            <div class="hub" id="leftHub"></div>
+          </div>
+          <div class="center-bridge">STEREO</div>
+          <div class="spool-wrap">
+            <div class="oxide-ring" id="rightRing" style="--ring-size: 56px;"></div>
+            <div class="hub" id="rightHub"></div>
+          </div>
+        </div>
+      </div>
 
-    <input type="range" id="seek" min="0" max="100" value="0" step="0.1" aria-label="Seek" />
-    <div class="times">
-      <span id="current">0:00</span>
-      <span id="duration">0:00</span>
-    </div>
+      <div class="seek-wrap">
+        <input class="oxide-seek" id="seek" type="range" min="0" max="100" value="0" step="0.1" aria-label="Seek" />
+        <div class="times">
+          <span id="current">0:00</span>
+          <span id="duration">0:00</span>
+        </div>
+      </div>
 
-    <div class="controls">
-      <button id="prev" type="button">REW / PREV</button>
-      <button id="play" class="primary" type="button">PLAY</button>
-      <button id="next" type="button">FF / NEXT</button>
-    </div>
+      <div class="transport">
+        <button class="deck-key" id="slowBtn" type="button">SLOW</button>
+        <button class="deck-key play" id="playBtn" type="button">PLAY</button>
+        <button class="deck-key" id="stopBtn" type="button">STOP</button>
+        <button class="deck-key" id="fastBtn" type="button">FAST</button>
+      </div>
 
-    <div class="status" id="status"></div>
+      <div class="status" id="status"></div>
+    </section>
+
+    <aside class="side-wheel-col">
+      <span class="wheel-label">VOL</span>
+      <div class="thumbwheel" id="thumbwheel" role="slider" aria-label="Volume" aria-valuemin="0" aria-valuemax="100" aria-valuenow="85" tabindex="0">
+        <div class="wheel-indicator" id="wheelIndicator"></div>
+      </div>
+      <span class="vol-readout" id="volReadout">85%</span>
+    </aside>
   </main>
 
   <script>
-    // 實體檔名用純英數/連字號，顯示標題保留完整中文與符號
-    const TRACKS = [
-      {
-        src: "./audio/lvc-1937-501.mp3",
-        title: "開啟大「E」紅旗標時代的LVC 1937 501®"
+    const EDITIONS = {
+      "lvc-1937-501": { year: "1937", title: "開啟大「E」紅旗標時代的LVC 1937 501®", src: "../audio/lvc-1937-501.mp3" },
+      "lvc-1944-501": { year: "1944", title: "配合物資管制令的LVC 1944 501®", src: "../audio/lvc-1944-501.mp3" },
+      "lvc-1947-501": { year: "1947", title: "以二戰後的經典工裝為靈感的LVC 1947 501®", src: "../audio/lvc-1947-501.mp3" },
+      "lvc-1954-501": { year: "1954", title: "首次推出拉鍊款的LVC 1954 501®", src: "../audio/lvc-1954-501.mp3" },
+      "lvc-1966-501": { year: "1966", title: "「最後的大 E」LVC 1966 501®", src: "../audio/lvc-1966-501.mp3" }
+    };
+
+    function resolveEdition() {
+      const params = new URLSearchParams(location.search);
+      const q = params.get("edition");
+      if (q && EDITIONS[q]) return EDITIONS[q];
+      const segments = location.pathname.split("/").filter(Boolean);
+      for (let i = segments.length - 1; i >= 0; i--) {
+        if (EDITIONS[segments[i]]) return EDITIONS[segments[i]];
       }
-    ];
+      return EDITIONS["lvc-1937-501"];
+    }
 
-    const audio = new Audio();
+    const currentEdition = resolveEdition();
+    const audio = new Audio(currentEdition.src);
     audio.preload = "metadata";
+    audio.preservesPitch = true;
 
-    const deckEl = document.getElementById("deck");
-    const counterEl = document.getElementById("counter");
+    const editionCodeEl = document.getElementById("editionCode");
     const titleEl = document.getElementById("title");
-    const fileEl = document.getElementById("filename");
     const seekEl = document.getElementById("seek");
     const currentEl = document.getElementById("current");
     const durationEl = document.getElementById("duration");
-    const playBtn = document.getElementById("play");
-    const prevBtn = document.getElementById("prev");
-    const nextBtn = document.getElementById("next");
     const statusEl = document.getElementById("status");
+    const slowBtn = document.getElementById("slowBtn");
+    const playBtn = document.getElementById("playBtn");
+    const stopBtn = document.getElementById("stopBtn");
+    const fastBtn = document.getElementById("fastBtn");
+    const leftHub = document.getElementById("leftHub");
+    const rightHub = document.getElementById("rightHub");
+    const leftRing = document.getElementById("leftRing");
+    const rightRing = document.getElementById("rightRing");
+    const thumbwheel = document.getElementById("thumbwheel");
+    const wheelIndicator = document.getElementById("wheelIndicator");
+    const volReadout = document.getElementById("volReadout");
 
-    let index = 0;
+    editionCodeEl.textContent = currentEdition.year;
+    titleEl.textContent = currentEdition.title;
+
+    let volume = 0.85;
+    let baseRate = 1.0;
+    let speedHold = 1.0;
+    let isPlaying = false;
     let isSeeking = false;
+    let angle = 0;
+    let lastTs = performance.now();
     let fallbackCtx = null;
     let fallbackOsc = null;
-    let fallbackTimer = null;
+    let fallbackGain = null;
     let fallbackElapsed = 0;
+    const fallbackDuration = 60;
 
     function fmt(sec) {
       if (!Number.isFinite(sec) || sec < 0) return "0:00";
@@ -249,134 +532,215 @@
       return `${m}:${String(s).padStart(2, "0")}`;
     }
 
-    function setPlayingUI(playing) {
-      deckEl.classList.toggle("playing", playing);
-      playBtn.textContent = playing ? "PAUSE" : "PLAY";
+    function setSeekVisual(pct) {
+      const clamped = Math.max(0, Math.min(100, pct));
+      seekEl.value = clamped;
+      seekEl.style.setProperty("--pct", `${clamped}%`);
+      const leftSize = 88 - (clamped / 100) * 32;
+      const rightSize = 56 + (clamped / 100) * 32;
+      leftRing.style.setProperty("--ring-size", `${leftSize}px`);
+      rightRing.style.setProperty("--ring-size", `${rightSize}px`);
+    }
+
+    function syncKeys() {
+      playBtn.classList.toggle("pressed", isPlaying);
+      slowBtn.classList.toggle("pressed", speedHold < 1);
+      fastBtn.classList.toggle("pressed", speedHold > 1);
+    }
+
+    function applyRate() {
+      const rate = baseRate * speedHold;
+      audio.playbackRate = rate;
+      if (fallbackOsc && fallbackCtx) {
+        fallbackOsc.frequency.setTargetAtTime(110 * rate, fallbackCtx.currentTime, 0.04);
+      }
+    }
+
+    function ensureFallback() {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return false;
+      if (!fallbackCtx) fallbackCtx = new AudioCtx();
+      if (fallbackCtx.state === "suspended") fallbackCtx.resume();
+      if (!fallbackOsc) {
+        fallbackOsc = fallbackCtx.createOscillator();
+        fallbackGain = fallbackCtx.createGain();
+        fallbackOsc.type = "triangle";
+        fallbackOsc.frequency.value = 110;
+        fallbackGain.gain.value = volume * 0.04;
+        fallbackOsc.connect(fallbackGain);
+        fallbackGain.connect(fallbackCtx.destination);
+        fallbackOsc.start();
+      }
+      return true;
     }
 
     function stopFallback() {
-      clearInterval(fallbackTimer);
-      fallbackTimer = null;
       if (fallbackOsc) {
         try { fallbackOsc.stop(); } catch (_) {}
         fallbackOsc.disconnect();
         fallbackOsc = null;
       }
-    }
-
-    function startFallback() {
-      stopFallback();
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) return;
-      if (!fallbackCtx) fallbackCtx = new AudioCtx();
-      if (fallbackCtx.state === "suspended") fallbackCtx.resume();
-
-      const osc = fallbackCtx.createOscillator();
-      const gain = fallbackCtx.createGain();
-      osc.type = "sine";
-      osc.frequency.value = 110;
-      gain.gain.value = 0.03;
-      osc.connect(gain);
-      gain.connect(fallbackCtx.destination);
-      osc.start();
-      fallbackOsc = osc;
-
-      const fakeDuration = 60;
-      durationEl.textContent = fmt(fakeDuration);
-      fallbackTimer = setInterval(() => {
-        if (isSeeking) return;
-        fallbackElapsed = (fallbackElapsed + 0.2) % fakeDuration;
-        currentEl.textContent = fmt(fallbackElapsed);
-        seekEl.value = (fallbackElapsed / fakeDuration) * 100;
-      }, 200);
-      setPlayingUI(true);
-      statusEl.textContent = "找不到 MP3，改用測試音訊";
-    }
-
-    function loadTrack(i, autoplay = false) {
-      stopFallback();
-      fallbackElapsed = 0;
-      index = (i + TRACKS.length) % TRACKS.length;
-      const track = TRACKS[index];
-
-      counterEl.textContent = `${String(index + 1).padStart(2, "0")} / ${String(TRACKS.length).padStart(2, "0")}`;
-      titleEl.textContent = track.title;
-      fileEl.textContent = track.src;
-      seekEl.value = 0;
-      currentEl.textContent = "0:00";
-      durationEl.textContent = "0:00";
-      statusEl.textContent = "";
-
-      const multi = TRACKS.length > 1;
-      prevBtn.disabled = !multi;
-      nextBtn.disabled = !multi;
-
-      audio.src = track.src;
-      audio.load();
-      setPlayingUI(false);
-
-      if (autoplay) {
-        audio.play().catch(() => startFallback());
+      if (fallbackGain) {
+        fallbackGain.disconnect();
+        fallbackGain = null;
       }
+    }
+
+    function playDeck() {
+      isPlaying = true;
+      syncKeys();
+      applyRate();
+      statusEl.textContent = "";
+      audio.play().catch(() => {
+        if (ensureFallback()) {
+          statusEl.textContent = "測試音訊模式";
+        }
+      });
+    }
+
+    function stopDeck() {
+      isPlaying = false;
+      speedHold = 1.0;
+      baseRate = 1.0;
+      audio.pause();
+      audio.currentTime = 0;
+      fallbackElapsed = 0;
+      stopFallback();
+      setSeekVisual(0);
+      currentEl.textContent = "0:00";
+      syncKeys();
+      statusEl.textContent = "STOP";
     }
 
     playBtn.addEventListener("click", () => {
-      if (fallbackOsc) {
+      if (isPlaying) {
+        isPlaying = false;
+        audio.pause();
         stopFallback();
-        setPlayingUI(false);
-        statusEl.textContent = "已暫停測試音訊";
+        syncKeys();
         return;
       }
-      if (audio.paused) {
-        audio.play().catch(() => startFallback());
-      } else {
-        audio.pause();
-      }
+      playDeck();
     });
 
-    prevBtn.addEventListener("click", () => loadTrack(index - 1, !audio.paused || Boolean(fallbackOsc)));
-    nextBtn.addEventListener("click", () => loadTrack(index + 1, !audio.paused || Boolean(fallbackOsc)));
+    stopBtn.addEventListener("click", stopDeck);
 
-    audio.addEventListener("play", () => {
-      setPlayingUI(true);
-      statusEl.textContent = "";
-    });
-    audio.addEventListener("pause", () => {
-      if (!fallbackOsc) setPlayingUI(false);
-    });
+    function bindHold(btn, factor) {
+      const down = () => {
+        speedHold = factor;
+        if (!isPlaying) playDeck();
+        else applyRate();
+        syncKeys();
+      };
+      const up = () => {
+        speedHold = 1.0;
+        applyRate();
+        syncKeys();
+      };
+      btn.addEventListener("pointerdown", down);
+      btn.addEventListener("pointerup", up);
+      btn.addEventListener("pointerleave", up);
+      btn.addEventListener("pointercancel", up);
+    }
+
+    bindHold(slowBtn, 0.75);
+    bindHold(fastBtn, 1.35);
+
     audio.addEventListener("loadedmetadata", () => {
       durationEl.textContent = fmt(audio.duration);
     });
-    audio.addEventListener("timeupdate", () => {
-      if (isSeeking || !Number.isFinite(audio.duration) || audio.duration <= 0) return;
-      currentEl.textContent = fmt(audio.currentTime);
-      seekEl.value = (audio.currentTime / audio.duration) * 100;
-    });
-    audio.addEventListener("ended", () => {
-      if (TRACKS.length > 1) {
-        loadTrack(index + 1, true);
-      } else {
-        setPlayingUI(false);
-      }
-    });
+
+    audio.addEventListener("ended", stopDeck);
     audio.addEventListener("error", () => {
-      statusEl.textContent = "尚未偵測到 MP3，按 PLAY 可聽測試音訊";
+      if (isPlaying) statusEl.textContent = "測試音訊模式";
     });
 
-    seekEl.addEventListener("pointerdown", () => { isSeeking = true; });
-    seekEl.addEventListener("pointerup", () => {
-      isSeeking = false;
-      if (fallbackOsc) {
-        fallbackElapsed = (Number(seekEl.value) / 100) * 60;
-        currentEl.textContent = fmt(fallbackElapsed);
-        return;
-      }
+    seekEl.addEventListener("input", () => {
+      isSeeking = true;
+      const pct = Number(seekEl.value);
+      setSeekVisual(pct);
       if (Number.isFinite(audio.duration) && audio.duration > 0) {
-        audio.currentTime = (Number(seekEl.value) / 100) * audio.duration;
+        currentEl.textContent = fmt((pct / 100) * audio.duration);
+      } else {
+        fallbackElapsed = (pct / 100) * fallbackDuration;
+        currentEl.textContent = fmt(fallbackElapsed);
       }
     });
 
-    loadTrack(0, false);
+    seekEl.addEventListener("change", () => {
+      const pct = Number(seekEl.value);
+      if (Number.isFinite(audio.duration) && audio.duration > 0) {
+        audio.currentTime = (pct / 100) * audio.duration;
+      } else {
+        fallbackElapsed = (pct / 100) * fallbackDuration;
+      }
+      isSeeking = false;
+    });
+
+    function setVolume(val) {
+      volume = Math.max(0, Math.min(1, val));
+      audio.volume = volume;
+      if (fallbackGain && fallbackCtx) {
+        fallbackGain.gain.setTargetAtTime(volume * 0.04, fallbackCtx.currentTime, 0.03);
+      }
+      const pct = Math.round(volume * 100);
+      volReadout.textContent = `${pct}%`;
+      thumbwheel.setAttribute("aria-valuenow", String(pct));
+      const trackHeight = thumbwheel.clientHeight - 24;
+      wheelIndicator.style.top = `${12 + (1 - volume) * trackHeight}px`;
+    }
+
+    let draggingWheel = false;
+    function updateWheelFromClientY(clientY) {
+      const rect = thumbwheel.getBoundingClientRect();
+      const ratio = 1 - (clientY - rect.top) / rect.height;
+      setVolume(ratio);
+    }
+
+    thumbwheel.addEventListener("pointerdown", (e) => {
+      draggingWheel = true;
+      thumbwheel.setPointerCapture(e.pointerId);
+      updateWheelFromClientY(e.clientY);
+    });
+    thumbwheel.addEventListener("pointermove", (e) => {
+      if (draggingWheel) updateWheelFromClientY(e.clientY);
+    });
+    thumbwheel.addEventListener("pointerup", () => { draggingWheel = false; });
+    thumbwheel.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      setVolume(volume + (e.deltaY < 0 ? 0.05 : -0.05));
+    }, { passive: false });
+
+    function tick(now) {
+      const dt = Math.min(0.1, (now - lastTs) / 1000);
+      lastTs = now;
+
+      if (isPlaying) {
+        const rate = baseRate * speedHold;
+        angle = (angle + dt * 150 * rate) % 360;
+        leftHub.style.transform = `rotate(${angle}deg)`;
+        rightHub.style.transform = `rotate(${angle * 1.18}deg)`;
+
+        if (!isSeeking) {
+          if (Number.isFinite(audio.duration) && audio.duration > 0 && !audio.paused) {
+            const pct = (audio.currentTime / audio.duration) * 100;
+            setSeekVisual(pct);
+            currentEl.textContent = fmt(audio.currentTime);
+            durationEl.textContent = fmt(audio.duration);
+          } else if (fallbackOsc) {
+            fallbackElapsed = (fallbackElapsed + dt * rate) % fallbackDuration;
+            setSeekVisual((fallbackElapsed / fallbackDuration) * 100);
+            currentEl.textContent = fmt(fallbackElapsed);
+            durationEl.textContent = fmt(fallbackDuration);
+          }
+        }
+      }
+      requestAnimationFrame(tick);
+    }
+
+    setVolume(volume);
+    setSeekVisual(0);
+    requestAnimationFrame(tick);
   </script>
 </body>
 </html>
